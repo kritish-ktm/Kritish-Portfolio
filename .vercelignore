@@ -1,0 +1,15 @@
+*.html
+html/
+main.js
+main.css
+*.jpg
+*.jpeg
+tests/
+test-results/
+.env*
+
+supabase/
+scripts/
+README.md
+AGENTS.md
+playwright.config.ts

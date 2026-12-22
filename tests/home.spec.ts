@@ -1,0 +1,98 @@
+import { test, expect } from "@playwright/test";
+test("public pages and legacy URLs", async ({ page }) => {
+  for (const name of [
+    "index",
+    "about",
+    "resume",
+    "portfolio",
+    "blog",
+    "contact",
+  ]) {
+    const path = name === "index" ? "/" : "/" + name;
+    const response = await page.goto(
+      name === "blog" ? path : "/" + name + ".html",
+    );
+    expect(response?.status()).toBe(200);
+    expect(new URL(page.url()).pathname).toBe(path);
+    await expect(page.locator("main h1")).toBeVisible();
+    await expect(page.locator(".badge")).toHaveCount(name === "index" ? 1 : 0);
+  }
+  for (const url of ["/missing", "/pp.jpeg", "/hero-bg-1.jpg"])
+    expect((await page.goto(url))?.status()).toBe(404);
+});
+for (const width of [320, 390, 768, 1024, 1440])
+  test("logo and card at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 820 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const [logo, card, intro] = await Promise.all(
+      [".logo", ".badge", ".intro"].map((s) => page.locator(s).boundingBox()),
+    );
+    if (!logo || !card || !intro) throw Error("Missing hero element");
+    expect(
+      Math.abs(logo.x + logo.width / 2 - card.x - card.width / 2),
+    ).toBeLessThan(1);
+    expect(card.x).toBeGreaterThanOrEqual(0);
+    expect(
+      card.y + card.height <= intro.y || card.x + card.width <= intro.x,
+    ).toBeTruthy();
+    await expect(page.locator(".badge")).toHaveCSS("touch-action", "auto");
+    await page.screenshot({ path: "test-results/home-" + width + ".png" });
+    if (width < 950) {
+      await page.getByRole("button", { name: "Menu" }).click();
+      await page.locator("nav").getByText("About").click();
+      await expect(page).toHaveURL(/about$/);
+    }
+  });
+test("drag and release", async ({ page }) => {
+  await page.goto("/");
+  const card = page.locator(".badge");
+  await expect(card).toHaveCSS("touch-action", "none");
+  const start = await card.boundingBox();
+  if (!start) throw Error();
+  await page.mouse.move(start.x + 100, start.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(start.x + 310, start.y + 160);
+  expect((await card.boundingBox())!.x).toBeGreaterThan(start.x + 120);
+  await page.mouse.up();
+  await expect
+    .poll(async () =>
+      Math.abs(
+        (await card.boundingBox())!.x -
+          (await page.locator(".anchor").boundingBox())!.x +
+          108,
+      ),
+    )
+    .toBeLessThan(1);
+});
+
+test("mobile touch drag and page scrolling outside the card", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 700 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  await page.goto("http://127.0.0.1:3198/");
+  const card = page.locator(".badge");
+  await expect(card).toHaveCSS("touch-action", "none");
+  const client = await page.context().newCDPSession(page);
+  async function swipe(x: number, y: number, dx: number, dy: number) {
+    for (let i = 0; i <= 6; i++)
+      await client.send("Input.dispatchTouchEvent", {
+        type: i ? "touchMove" : "touchStart",
+        touchPoints: [{ x: x + (dx * i) / 6, y: y + (dy * i) / 6 }],
+      });
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  }
+  await swipe(90, 200, 130, 80);
+  expect((await card.boundingBox())!.x).toBeGreaterThan(70);
+  await swipe(320, 530, 0, -200);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await page.close();
+});
