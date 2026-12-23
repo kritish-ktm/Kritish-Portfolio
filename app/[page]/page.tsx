@@ -187,16 +187,24 @@ function Contact({ data }: { data: Site }) {
     contact: { email, phone },
   } = data;
   return (
-    <>
-      <h2>{locationName}</h2>
-      <p>
-        <a href={"tel:" + phone.replace(/[^+0-9]/g, "")}>{phone}</a>
-      </p>
-      <p>
-        <a href={"mailto:" + email}>{email}</a>
-      </p>
+    <section className="contactInfo">
+      <div className="eyebrow">
+        <i aria-hidden className="bi bi-geo-alt" />
+        {locationName}
+      </div>
+      <h2>
+        Get in touch<span aria-hidden>.</span>
+      </h2>
+      <a href={"mailto:" + email}>
+        <i aria-hidden className="bi bi-envelope" />
+        {email}
+      </a>
+      <a href={"tel:" + phone.replace(/[^+0-9]/g, "")}>
+        <i aria-hidden className="bi bi-telephone" />
+        {phone}
+      </a>
       <Socials socials={data.socials} />
-    </>
+    </section>
   );
 }
 export default async function Page({ params }: Props) {
@@ -205,12 +213,7 @@ export default async function Page({ params }: Props) {
   if (!title) notFound();
   const data = await site();
   return (
-    <div
-      className={
-        "wrap section" +
-        (["about", "resume"].includes(page) ? " profilePage" : "")
-      }
-    >
+    <div className="wrap section profilePage">
       <h1>{title}</h1>
       <p className="crumb">
         <Link href="/">Home</Link> / {title}
@@ -220,10 +223,10 @@ export default async function Page({ params }: Props) {
       ) : page === "resume" ? (
         <Resume data={data} />
       ) : page === "contact" ? (
-        <>
+        <div className="contactLayout">
           <Contact data={data} />
           <SubmissionForm />
-        </>
+        </div>
       ) : page === "blog" ? (
         <Posts />
       ) : (

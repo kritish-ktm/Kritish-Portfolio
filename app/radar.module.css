@@ -58,7 +58,12 @@
 @media (max-width: 1050px) and (min-width: 721px) {
   .radar {
     width: 29%;
-    top: 73%;
+  }
+}
+@media (max-width: 940px) and (min-width: 721px) {
+  .radar {
+    width: min(28%, 23svh);
+    top: 84%;
   }
 }
 @media (max-width: 720px) {

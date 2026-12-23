@@ -15,15 +15,24 @@ export default async function Posts() {
     <div className="posts">
       {data.map((item) => (
         <Link className="postRow" key={item.slug} href={"/blog/" + item.slug}>
-          {item.cover && picture.test(item.cover) && (
+          {item.cover && picture.test(item.cover) ? (
             <div
               className="cover"
               style={{ backgroundImage: "url(" + item.cover + ")" }}
             />
+          ) : (
+            <div aria-hidden className="postArt">
+              <i className="bi bi-terminal" />
+            </div>
           )}
-          <time dateTime={item.publish_at}>{dateLabel(item.publish_at)}</time>
-          <h2>{item.title}</h2>
-          <p>{String(item.description ?? "")}</p>
+          <div className="postExcerpt">
+            <time dateTime={item.publish_at}>{dateLabel(item.publish_at)}</time>
+            <h2>{item.title}</h2>
+            <p>{String(item.description ?? "")}</p>
+            <span>
+              Read post <i aria-hidden className="bi bi-arrow-up-right" />
+            </span>
+          </div>
         </Link>
       ))}
     </div>

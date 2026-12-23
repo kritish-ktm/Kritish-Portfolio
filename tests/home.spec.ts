@@ -1,4 +1,16 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+// Only pointer attraction paints a radial gradient. The ambient mesh uses arcs.
+async function observePointerGlow(page: Page) {
+  await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>("canvas.network")!;
+    const ctx = canvas.getContext("2d")!;
+    const gradient = ctx.createRadialGradient.bind(ctx);
+    ctx.createRadialGradient = (...args) => {
+      canvas.dataset.glow = "on";
+      return gradient(...args);
+    };
+  });
+}
 test("public pages and legacy URLs", async ({ page }) => {
   for (const name of [
     "index",
@@ -38,6 +50,16 @@ for (const width of [320, 390, 768, 1024, 1440])
       card.y + card.height <= intro.y || card.x + card.width <= intro.x,
     ).toBeTruthy();
     await expect(page.locator(".badge")).toHaveCSS("touch-action", "auto");
+    const radar = await page
+      .locator(".stage > [aria-hidden] > svg")
+      .boundingBox();
+    const actions = await page.locator(".introActions").boundingBox();
+    if (!radar || !actions) throw Error("Missing radar or home shortcuts");
+    expect(
+      radar.y + radar.height <= actions.y ||
+        radar.y >= actions.y + actions.height ||
+        radar.x >= actions.x + actions.width,
+    ).toBeTruthy();
     await page.screenshot({ path: "test-results/home-" + width + ".png" });
     if (width < 950) {
       await page.getByRole("button", { name: "Menu" }).click();
@@ -51,9 +73,14 @@ test("drag and release", async ({ page }) => {
   await expect(card).toHaveCSS("touch-action", "none");
   const start = await card.boundingBox();
   if (!start) throw Error();
+  await observePointerGlow(page);
   await page.mouse.move(start.x + 100, start.y + 80);
   await page.mouse.down();
-  await page.mouse.move(start.x + 310, start.y + 160);
+  await page.mouse.move(start.x + 310, start.y + 160, { steps: 10 });
+  await expect(page.locator("canvas.network")).not.toHaveAttribute(
+    "data-glow",
+    "on",
+  );
   expect((await card.boundingBox())!.x).toBeGreaterThan(start.x + 120);
   await page.mouse.up();
   await expect
@@ -65,6 +92,11 @@ test("drag and release", async ({ page }) => {
       ),
     )
     .toBeLessThan(1);
+  await page.mouse.move(640, 350);
+  await expect(page.locator("canvas.network")).toHaveAttribute(
+    "data-glow",
+    "on",
+  );
 });
 
 test("mobile touch drag and page scrolling outside the card", async ({
@@ -90,7 +122,12 @@ test("mobile touch drag and page scrolling outside the card", async ({
       touchPoints: [],
     });
   }
+  await observePointerGlow(page);
   await swipe(90, 200, 130, 80);
+  await expect(page.locator("canvas.network")).not.toHaveAttribute(
+    "data-glow",
+    "on",
+  );
   expect((await card.boundingBox())!.x).toBeGreaterThan(70);
   await swipe(320, 530, 0, -200);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);

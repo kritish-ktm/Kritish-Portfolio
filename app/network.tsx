@@ -22,6 +22,13 @@ export default function Network() {
       py = 0,
       intensity = 0;
     function follow(event: PointerEvent) {
+      // The badge captures its pointer, so this also covers moves outside its bounds.
+      if (event.target instanceof Element && event.target.closest(".anchor")) {
+        leave();
+        intensity = 0;
+        return;
+      }
+      if (!event.isPrimary) return;
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       if (!pointer.active && intensity < 0.01) {

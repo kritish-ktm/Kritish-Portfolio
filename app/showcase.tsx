@@ -3,7 +3,14 @@ import { projects } from "./project-data";
 import { imageUrl } from "./projects";
 export default async function Showcase() {
   const { items, design } = await projects();
-  if (!items.length) return <p>No published projects.</p>;
+  if (!items.length)
+    return (
+      <section className="emptyProjects">
+        <i aria-hidden className="bi bi-folder2-open" />
+        <h2>No published projects yet</h2>
+        <a href="/blog">Read the blog ↗</a>
+      </section>
+    );
   return (
     <div
       className="showcase"
@@ -22,31 +29,46 @@ export default async function Showcase() {
             <div className={design.layout}>
               {group.map((item) => (
                 <article key={item.id}>
-                  {item.screenshot && (
-                    <a
-                      href={item.live_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                  {item.screenshot &&
+                    (item.live_url ? (
+                      <a
+                        href={item.live_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <img
+                          loading="lazy"
+                          src={imageUrl(item.screenshot)}
+                          alt={"Open " + item.title}
+                        />
+                      </a>
+                    ) : (
                       <img
                         loading="lazy"
                         src={imageUrl(item.screenshot)}
-                        alt={"Open " + item.title}
+                        alt={item.title}
                       />
-                    </a>
-                  )}
+                    ))}
                   <div>
                     <small>{item.category}</small>
                     <h3>{item.title}</h3>
                     <p>{item.description}</p>
-                    <p>{item.tools.join(" · ")}</p>
-                    <a
-                      href={item.live_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Live project ↗
-                    </a>{" "}
+                    {item.tools.length > 0 && (
+                      <ul className="projectTools">
+                        {item.tools.map((tool, index) => (
+                          <li key={index}>{tool}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {item.live_url && (
+                      <a
+                        href={item.live_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Live project ↗
+                      </a>
+                    )}
                     {item.github_url && <a href={item.github_url}>GitHub ↗</a>}
                   </div>
                 </article>

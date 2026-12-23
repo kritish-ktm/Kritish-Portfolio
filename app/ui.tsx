@@ -214,6 +214,7 @@ export function Badge({
         return;
       cancelAnimationFrame(frame);
       id = e.pointerId;
+      vx = vy = 0;
       ox = e.clientX - x;
       oy = e.clientY - y;
       card.setPointerCapture(id);
