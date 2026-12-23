@@ -1,4 +1,5 @@
 import { origin } from "./origin";
+import Circuit from "./circuit";
 import type { Metadata } from "next";
 import "@fontsource/poppins/latin-400.css";
 import "@fontsource/raleway/latin-700.css";
@@ -25,6 +26,7 @@ export default async function Layout({
   return (
     <html lang="en">
       <body>
+        <Circuit />
         <a className="skip" href="#main">
           Skip to content
         </a>
