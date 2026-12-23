@@ -18,6 +18,15 @@ export function useStill() {
   );
 }
 
+const navIcons: Record<string, string> = {
+  Home: "house",
+  About: "person",
+  Resume: "file-earmark-text",
+  Portfolio: "grid",
+  Blog: "journal-text",
+  Contact: "send",
+};
+
 export function Header() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -49,14 +58,21 @@ export function Header() {
         >
           <i className={open ? "bi bi-x-lg" : "bi bi-list"} />
         </button>
-        <nav id="nav" className={open ? "open" : ""}>
+        <nav id="nav" aria-label="Main" className={open ? "open" : ""}>
           {pages.map((page) => (
             <Link
               key={page}
               href={hrefFor(page)}
-              aria-current={path === hrefFor(page) ? "page" : undefined}
+              aria-current={
+                path === hrefFor(page)
+                  ? "page"
+                  : path.startsWith(hrefFor(page) + "/")
+                    ? "location"
+                    : undefined
+              }
               onClick={() => setOpen(false)}
             >
+              <i aria-hidden className={"bi bi-" + navIcons[page]} />
               {page}
             </Link>
           ))}
@@ -245,16 +261,21 @@ export function Badge({
     >
       <span className="keyring" aria-hidden />
       <b aria-hidden>
-        <svg viewBox="0 0 90 18">
-          <text
-            x="45"
-            y="13"
-            textAnchor="middle"
-            textLength="76"
-            lengthAdjust="spacingAndGlyphs"
-          >
-            {name.trim().split(/\s+/)[0].toUpperCase()}
-          </text>
+        <svg viewBox="0 0 120 14" preserveAspectRatio="none">
+          {[20, 60, 100].map((x) => (
+            <text
+              key={x}
+              x={x}
+              y="11"
+              textAnchor="middle"
+              textLength="33"
+              lengthAdjust="spacingAndGlyphs"
+            >
+              {name.trim().split(/\s+/)[0].toLowerCase()}
+            </text>
+          ))}
+          <circle cx="40" cy="7" r="1.25" />
+          <circle cx="80" cy="7" r="1.25" />
         </svg>
       </b>
       <article className="badge" aria-label="ID card">

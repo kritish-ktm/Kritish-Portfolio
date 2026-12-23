@@ -6,7 +6,7 @@
   --green: #18d26e;
   --logo: 188px;
   --height: 84px;
-  --cord: clamp(90px, 18svh, 200px);
+  --cord: clamp(110px, 18svh, 200px);
 }
 body {
   isolation: isolate;
@@ -102,38 +102,109 @@ nav,
 .logo:is(:hover, :focus-visible):before {
   left: 100%;
 }
+nav,
+.bar button {
+  background: linear-gradient(115deg, #102c23ed, #03100cef);
+  border: 1px solid #65ffbb45;
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px #ffffff0a,
+    0 8px 26px #0006;
+  backdrop-filter: blur(14px);
+}
 nav {
-  gap: 32px;
+  gap: 3px;
+  padding: 5px;
   font:
-    400 15px Poppins,
+    400 clamp(13px, 1.08vw, 15px) Poppins,
     sans-serif;
 }
 nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   position: relative;
-  color: white;
-  padding: 10px 0;
+  overflow: hidden;
+  color: #e4f2ec;
+  padding: 0 clamp(9px, calc(2vw - 10px), 20px);
+  height: 44px;
+  border-radius: 999px;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
 }
-nav a:hover,
-nav [aria-current] {
-  color: var(--green);
+nav a i {
+  display: flex;
+  color: #82cead;
+  font-size: 1.13em;
+  transition:
+    transform 0.22s,
+    color 0.2s;
+}
+nav a[aria-current] {
+  color: #6affb7;
+  background-color: #17e78a20;
+  box-shadow:
+    inset 0 0 0 1px #50ffa560,
+    inset 0 0 16px #00ef8c12;
+}
+nav a[aria-current] i {
+  color: #51ffae;
+  filter: drop-shadow(0 0 5px #46ff9d88);
+}
+nav a:is(:hover, :focus-visible) {
+  background-color: #48f9a4;
+  color: #01170d;
   text-decoration: none;
+  box-shadow: 0 0 20px #10ec8d44;
 }
-nav a:after {
-  content: "";
-  position: absolute;
-  bottom: 2px;
-  left: 0;
-  background: var(--green);
-  height: 2px;
-  width: 0;
-  transition: width 0.25s;
-}
-nav a:hover:after,
-nav [aria-current]:after {
-  width: 26px;
+nav a:is(:hover, :focus-visible) i {
+  color: inherit;
+  filter: none;
 }
 .bar button {
   display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  nav a:is(:hover, :focus-visible) i {
+    transform: translateY(-2px) scale(1.12);
+  }
+  nav a:is(:hover, :focus-visible)::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 33%,
+      #fff8,
+      transparent 67%
+    );
+    animation: nav-scan 0.45s ease-out both;
+  }
+  nav.open {
+    animation: nav-open 0.18s ease-out;
+  }
+}
+@keyframes nav-scan {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes nav-open {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 .hero {
   position: relative;
@@ -233,28 +304,48 @@ nav [aria-current]:after {
 .anchor b {
   display: block;
   position: relative;
-  width: 22px;
-  margin-left: -11px;
+  width: 24px;
+  margin-left: -12px;
   border-radius: 4px;
   height: var(--cord);
   transform-origin: top;
-  box-shadow: 0 4px 8px #0008;
+  box-shadow:
+    0 4px 8px #0008,
+    inset 0 3px 4px #0006;
+  background:
+    linear-gradient(
+      90deg,
+      #0009,
+      transparent 25%,
+      #fff2 44%,
+      transparent 65%,
+      #0009
+    ),
+    var(--strap);
+  isolation: isolate;
 }
 .anchor b svg {
   position: absolute;
-  width: calc(var(--cord) - 24px);
-  height: 18px;
+  width: calc(var(--cord) - 20px);
+  height: 14px;
   top: calc(50% - 6px);
   left: 50%;
   transform: translate(-50%, -50%) rotate(90deg);
   font:
-    900 12px Arial,
+    800 11px Arial,
     sans-serif;
-  letter-spacing: 2px;
-  fill: white;
-  stroke: #0009;
-  stroke-width: 2px;
-  paint-order: stroke;
+  letter-spacing: 0.45px;
+  fill: #041a13;
+  filter: drop-shadow(0 0.6px 0.2px #ffffff65);
+}
+.anchor b:after {
+  content: "";
+  position: absolute;
+  inset: 1px 2px;
+  border-inline: 1px dashed #e2ffed72;
+  background:
+    repeating-linear-gradient(45deg, #fff2 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, #0002 0 1px, transparent 1px 3px);
 }
 .badge {
   --w: 216px;
@@ -392,27 +483,39 @@ time {
 }
 @media (max-width: 950px) {
   .bar button {
-    display: block;
-    background: transparent;
-    border: none;
-    font-size: 28px;
-    width: 48px;
-    height: 48px;
+    display: grid;
+    place-items: center;
+    color: #66ffb3;
+    font-size: 25px;
+    width: 46px;
+    height: 46px;
+    cursor: pointer;
+  }
+  .bar button[aria-expanded="true"] {
+    background: #48f9a4;
+    color: #03170e;
   }
   nav {
     display: none;
     position: absolute;
     top: 100%;
-    left: 5%;
     right: 5%;
-    padding: 20px;
-    background: #161616;
-    border-radius: 14px;
-    box-shadow: 0 16px 44px #000;
+    width: min(90%, 380px);
+    padding: 10px;
+    border-radius: 22px;
+    background-color: #03100c;
+    max-height: calc(100dvh - var(--height) - 10px);
+    overflow-y: auto;
   }
   nav.open {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px;
+  }
+  nav a {
+    justify-content: flex-start;
+    padding: 0 12px;
+    font-size: 14px;
   }
   .intro {
     max-width: 55%;
@@ -422,7 +525,7 @@ time {
   :root {
     --logo: 150px;
     --height: 72px;
-    --cord: clamp(84px, 11svh, 105px);
+    --cord: clamp(104px, 13svh, 124px);
   }
   .logo {
     font-size: 26px;
@@ -674,11 +777,7 @@ time {
   border-radius: 22px;
   cursor: pointer;
 }
-.anchor b {
-  background:
-    repeating-linear-gradient(45deg, #fff1 0 1px, transparent 1px 3px),
-    linear-gradient(90deg, #0007, transparent, #0006), var(--strap);
-}
+
 .badge {
   color: var(--ink);
   background:
@@ -704,7 +803,7 @@ time {
 .cardDemo {
   position: relative;
   min-height: 450px;
-  --cord: 90px;
+  --cord: 106px;
 }
 .admin .cardDemo .anchor {
   left: 50%;

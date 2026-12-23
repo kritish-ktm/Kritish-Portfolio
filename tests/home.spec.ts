@@ -100,7 +100,11 @@ test("mobile touch drag and page scrolling outside the card", async ({
 test("network, personalized lanyard and interest icons", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".keyring")).toBeVisible();
-  await expect(page.locator(".anchor svg text")).toHaveText("KRITISH");
+  await expect(page.locator(".anchor svg text")).toHaveText([
+    "kritish",
+    "kritish",
+    "kritish",
+  ]);
   const network = page.locator("canvas.network");
   await expect(network).toBeVisible();
   await expect(network).toHaveCSS("pointer-events", "none");
@@ -149,4 +153,40 @@ test("network, personalized lanyard and interest icons", async ({ page }) => {
   ]) {
     await expect(page.locator(".interests .bi-" + icon)).toBeVisible();
   }
+});
+
+test("navigation hover, compact desktop layout and mobile keyboard dismissal", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 951, height: 820 });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const nav = page.getByRole("navigation");
+  await expect(nav.getByRole("link")).toHaveCount(6);
+  await expect(page.locator(".logo")).toHaveCSS("width", "188px");
+  const link = nav.getByRole("link", { name: "Portfolio" });
+  await link.hover();
+  await expect(link).toHaveCSS("background-color", "rgb(72, 249, 164)");
+  await page.screenshot({
+    path: "test-results/nav.png",
+    clip: { x: 0, y: 0, width: 951, height: 248 },
+  });
+  await page.setViewportSize({ width: 320, height: 700 });
+  const toggle = page.getByRole("button", { name: "Menu" });
+  await toggle.click();
+  await expect(nav).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(nav.getByRole("link", { name: "Home" })).toBeFocused();
+  await nav.evaluate(async (element) => {
+    await Promise.all(
+      element.getAnimations().map((animation) => animation.finished),
+    );
+  });
+  await page.screenshot({
+    path: "test-results/menu.png",
+    clip: { x: 0, y: 0, width: 320, height: 266 },
+  });
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await expect(nav).toBeHidden();
 });
