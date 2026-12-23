@@ -1,0 +1,70 @@
+.radar {
+  position: absolute;
+  pointer-events: none;
+  right: 0;
+  top: 53%;
+  transform: translateY(-50%);
+  width: min(36%, 58svh);
+  aspect-ratio: 1;
+  color: #43efa0;
+  background: radial-gradient(
+    circle,
+    #084c3680,
+    #011d16ac 59%,
+    transparent 66%
+  );
+}
+.radar svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.sweep {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: conic-gradient(
+    transparent 280deg,
+    #16f69142 346deg,
+    #16ff9970 359deg,
+    #a6ffdc 359.8deg
+  );
+}
+.echo {
+  opacity: 0.4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sweep {
+    animation: scan 6s linear infinite;
+  }
+  .echo {
+    animation: ping 6s ease-out infinite;
+  }
+}
+@keyframes scan {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ping {
+  0% {
+    opacity: 1;
+  }
+  40%,
+  100% {
+    opacity: 0.07;
+  }
+}
+@media (max-width: 1050px) and (min-width: 721px) {
+  .radar {
+    width: 29%;
+    top: 73%;
+  }
+}
+@media (max-width: 720px) {
+  .radar {
+    width: min(calc(100% - 164px), 260px);
+    top: calc(210px + var(--cord));
+    right: -2%;
+  }
+}

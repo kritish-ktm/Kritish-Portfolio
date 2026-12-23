@@ -104,6 +104,36 @@ test("network, personalized lanyard and interest icons", async ({ page }) => {
   const network = page.locator("canvas.network");
   await expect(network).toBeVisible();
   await expect(network).toHaveCSS("pointer-events", "none");
+  for (const [x, y] of [
+    [420, 170],
+    [700, 510],
+  ]) {
+    await page.mouse.move(x, y);
+    await expect
+      .poll(() =>
+        network.evaluate(
+          (element, [x, y]) => {
+            const canvas = element as HTMLCanvasElement;
+            const scale = canvas.width / canvas.clientWidth;
+            const pixels = canvas
+              .getContext("2d")!
+              .getImageData(
+                Math.round(x * scale) - 10,
+                Math.round(y * scale) - 10,
+                20,
+                20,
+              ).data;
+            let bright = 0;
+            for (let i = 0; i < pixels.length; i += 4) {
+              if (pixels[i + 1] > 210 && pixels[i + 3] > 100) bright++;
+            }
+            return bright;
+          },
+          [x, y],
+        ),
+      )
+      .toBeGreaterThan(30);
+  }
   await page.screenshot({ path: "test-results/network.png" });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(network).toHaveCount(0);
