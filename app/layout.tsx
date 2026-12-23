@@ -7,7 +7,8 @@ import "@fontsource/raleway/latin-700.css";
 import "@fontsource/roboto/latin-400.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "./style.css";
-import { Header, Socials } from "./ui";
+import { Header } from "./ui";
+import Footer from "./footer";
 import { name } from "./content";
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
@@ -23,7 +24,7 @@ export default async function Layout({
 }: {
   children: React.ReactNode;
 }) {
-  const { socials, profile } = await site();
+  const { socials, profile, contact } = await site();
   return (
     <html lang="en">
       <body>
@@ -34,15 +35,7 @@ export default async function Layout({
         </a>
         <Header />
         <main id="main">{children}</main>
-        <footer>
-          <Socials socials={socials} />
-          <p>
-            © {new Date().getFullYear()} {profile.name}
-          </p>
-          <a href="#top" aria-label="Back to top">
-            <i className="bi bi-arrow-up" />
-          </a>
-        </footer>
+        <Footer profile={profile} contact={contact} socials={socials} />
       </body>
     </html>
   );

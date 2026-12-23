@@ -198,8 +198,7 @@ nav [aria-current]:after {
 .socials {
   gap: 15px;
 }
-.socials a,
-footer > a {
+.socials a {
   display: grid;
   place-items: center;
   width: 42px;
@@ -209,8 +208,7 @@ footer > a {
   color: white;
   transition: background 0.2s;
 }
-.socials a:hover,
-footer > a:hover {
+.socials a:hover {
   background: var(--green);
   color: black;
   text-decoration: none;
@@ -391,17 +389,6 @@ time {
 .columns h3 {
   margin: 0 0 16px;
   color: var(--green);
-}
-footer {
-  text-align: center;
-  padding: 40px 0;
-  background: #0e0e0e;
-}
-footer .socials {
-  justify-content: center;
-}
-footer > a {
-  margin: auto;
 }
 @media (max-width: 950px) {
   .bar button {
