@@ -9,6 +9,7 @@
   --cord: clamp(90px, 18svh, 200px);
 }
 body {
+  isolation: isolate;
   margin: 0;
   background: #000;
   color: #fafafa;
@@ -135,8 +136,35 @@ nav [aria-current]:after {
   display: none;
 }
 .hero {
-  background: #090909 url(/images/hero.webp) center/cover no-repeat;
+  position: relative;
   overflow: clip;
+}
+.hero:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: #090909 url(/images/hero.webp) center/cover no-repeat;
+}
+.network {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.56;
+  mask-image: linear-gradient(90deg, black, #0005 46%, black);
+}
+.network.home {
+  opacity: 0.88;
+  mask-image: linear-gradient(
+    90deg,
+    black 18%,
+    #0008 40%,
+    black 57%,
+    transparent 76%
+  );
 }
 .stage {
   position: relative;
@@ -188,21 +216,46 @@ footer > a:hover {
 }
 .anchor {
   position: absolute;
-  top: calc(var(--height) / 2 + 20px);
+  top: calc(var(--height) / 2 + 36px);
   left: calc(var(--logo) / 2);
   z-index: 2;
   width: 0;
 }
+.keyring {
+  position: absolute;
+  left: -13px;
+  top: -19px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: conic-gradient(#666, white, #515861, #eee, #686e74, white, #666);
+  mask: radial-gradient(transparent 46%, black 50% 68%, transparent 71%);
+}
 .anchor b {
   display: block;
-  width: 12px;
-  margin-left: -6px;
+  position: relative;
+  width: 22px;
+  margin-left: -11px;
+  border-radius: 4px;
   height: var(--cord);
   transform-origin: top;
-  background:
-    repeating-linear-gradient(45deg, #fff1 0 1px, transparent 1px 3px),
-    linear-gradient(90deg, #096336, #25d97d, #0a8046);
   box-shadow: 0 4px 8px #0008;
+}
+.anchor b svg {
+  position: absolute;
+  width: calc(var(--cord) - 24px);
+  height: 18px;
+  top: calc(50% - 6px);
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(90deg);
+  font:
+    900 12px Arial,
+    sans-serif;
+  letter-spacing: 2px;
+  fill: white;
+  stroke: #0009;
+  stroke-width: 2px;
+  paint-order: stroke;
 }
 .badge {
   --w: 216px;
@@ -373,7 +426,7 @@ footer > a {
     display: grid;
     gap: 5px;
   }
-  .hero {
+  .hero:after {
     background-image: linear-gradient(#0005, #0005), url(/images/hero.webp);
   }
   .intro {
@@ -384,7 +437,7 @@ footer > a {
   :root {
     --logo: 150px;
     --height: 72px;
-    --cord: clamp(55px, 10svh, 95px);
+    --cord: clamp(84px, 11svh, 105px);
   }
   .logo {
     font-size: 26px;
@@ -415,13 +468,12 @@ footer > a {
     min-height: max(100svh, 645px);
   }
   .intro {
-    margin: calc(375px + var(--cord)) 0 0;
+    margin: calc(391px + var(--cord)) 0 0;
     padding: 0 0 32px;
     max-width: 100%;
   }
-  .hero {
+  .hero:after {
     background-position: left center;
-    position: relative;
   }
   .hero:before {
     content: "";
@@ -679,11 +731,11 @@ footer > a {
 .cardDemo {
   position: relative;
   min-height: 450px;
-  --cord: 56px;
+  --cord: 90px;
 }
 .admin .cardDemo .anchor {
   left: 50%;
-  top: 0;
+  top: 20px;
 }
 .admin .cardDemo .badge {
   cursor: default;
@@ -754,5 +806,27 @@ footer > a {
   }
   .cardDemo {
     min-height: 390px;
+  }
+}
+.interests li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+.interests i {
+  display: flex;
+  font-size: 24px;
+  transition:
+    transform 0.22s ease-out,
+    filter 0.22s ease-out;
+}
+.interests li:hover i {
+  transform: rotate(-9deg) scale(1.13);
+  filter: drop-shadow(0 0 7px currentColor);
+}
+@media (prefers-reduced-motion: reduce) {
+  .interests li:hover i {
+    transform: none;
   }
 }

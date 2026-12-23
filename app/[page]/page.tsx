@@ -14,6 +14,16 @@ export async function generateMetadata({ params }: Props) {
   const { page } = await params;
   return { title: pages.find((p) => p.toLowerCase() === page) };
 }
+const interestIcons = new Map([
+  ["web development", ["code-slash", "#ffbb2c"]],
+  ["design", ["palette", "#5578ff"]],
+  ["innovation", ["lightbulb", "#e80368"]],
+  ["business growth", ["graph-up", "#cd7e25"]],
+  ["photography", ["camera", "#e361ff"]],
+  ["trekking", ["tree-fill", "#1d7708"]],
+  ["paragliding", ["wind", "#ffffff"]],
+]);
+
 function About({ data }: { data: Site }) {
   const {
     profile: { name },
@@ -51,10 +61,19 @@ function About({ data }: { data: Site }) {
         </div>
       </div>
       <h2>Interests</h2>
-      <ul className="tags">
-        {interests.map((s) => (
-          <li key={s}>{s}</li>
-        ))}
+      <ul className="tags interests">
+        {interests.map((s) => {
+          const [icon, color] = interestIcons.get(s.trim().toLowerCase()) ?? [
+            "stars",
+            "var(--green)",
+          ];
+          return (
+            <li key={s}>
+              <i aria-hidden className={"bi bi-" + icon} style={{ color }} />
+              {s}
+            </li>
+          );
+        })}
       </ul>
     </>
   );

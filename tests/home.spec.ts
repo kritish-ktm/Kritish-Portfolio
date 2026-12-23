@@ -96,3 +96,27 @@ test("mobile touch drag and page scrolling outside the card", async ({
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
   await page.close();
 });
+
+test("network, personalized lanyard and interest icons", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".keyring")).toBeVisible();
+  await expect(page.locator(".anchor svg text")).toHaveText("KRITISH");
+  const network = page.locator("canvas.network");
+  await expect(network).toBeVisible();
+  await expect(network).toHaveCSS("pointer-events", "none");
+  await page.screenshot({ path: "test-results/network.png" });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(network).toHaveCount(0);
+  await page.goto("/about");
+  for (const icon of [
+    "camera",
+    "wind",
+    "tree-fill",
+    "code-slash",
+    "palette",
+    "lightbulb",
+    "graph-up",
+  ]) {
+    await expect(page.locator(".interests .bi-" + icon)).toBeVisible();
+  }
+});

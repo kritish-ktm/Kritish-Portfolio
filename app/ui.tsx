@@ -10,7 +10,7 @@ function subscribe(cb: () => void) {
   media.addEventListener("change", cb);
   return () => media.removeEventListener("change", cb);
 }
-function useStill() {
+export function useStill() {
   return useSyncExternalStore(
     subscribe,
     () => matchMedia(query).matches,
@@ -243,7 +243,20 @@ export function Badge({
         } as React.CSSProperties
       }
     >
-      <b aria-hidden />
+      <span className="keyring" aria-hidden />
+      <b aria-hidden>
+        <svg viewBox="0 0 90 18">
+          <text
+            x="45"
+            y="13"
+            textAnchor="middle"
+            textLength="76"
+            lengthAdjust="spacingAndGlyphs"
+          >
+            {name.trim().split(/\s+/)[0].toUpperCase()}
+          </text>
+        </svg>
+      </b>
       <article className="badge" aria-label="ID card">
         <Portrait name={name} src={card.photo} />
         <h2>{name}</h2>
