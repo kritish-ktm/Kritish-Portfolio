@@ -1,3 +1,4 @@
+import "../profile.css";
 import SubmissionForm from "../submission-form";
 import Posts from "../posts";
 import { notFound } from "next/navigation";
@@ -24,6 +25,13 @@ const interestIcons = new Map([
   ["paragliding", ["wind", "#ffffff"]],
 ]);
 
+const skillIcons = new Map([
+  ["web development", "code-slash"],
+  ["javascript", "filetype-js"],
+  ["react", "braces"],
+  ["ui/ux design", "bezier2"],
+  ["python", "filetype-py"],
+]);
 function About({ data }: { data: Site }) {
   const {
     profile: { name },
@@ -35,32 +43,71 @@ function About({ data }: { data: Site }) {
   return (
     <>
       <div className="bio">
-        <Portrait name={name} src={data.card.photo} />
-        <div>
+        <div className="portraitFrame">
+          <Portrait name={name} src={data.card.photo} />
+        </div>
+        <div className="introBio">
+          <div className="eyebrow">
+            <i aria-hidden className="bi bi-geo-alt" />
+            {data.profile.locationName}
+          </div>
           <h2>{name}</h2>
-          {about.split("\n").map((line, i) => (
-            <p key={i}>{line}</p>
-          ))}
-          <a href={"mailto:" + email}>{email}</a>
-          <h2>Skills</h2>
-          <ul className="tags">
-            {skills.map((s) => (
-              <li key={s}>
-                {s}
-                {typeof data.profile.levels?.[s] === "number" && (
-                  <>
-                    <span> {data.profile.levels[s]}%</span>
-                    <div className="barTrack">
-                      <div style={{ width: data.profile.levels[s] + "%" }} />
-                    </div>
-                  </>
-                )}
-              </li>
+          <strong>{data.profile.title}</strong>
+          {about
+            .split("\n")
+            .filter(Boolean)
+            .map((line, i) => (
+              <p key={i}>{line}</p>
             ))}
-          </ul>
+          <div className="profileLinks">
+            <Link href="/resume">
+              View resume <i className="bi bi-arrow-up-right" aria-hidden />
+            </Link>
+            <a href={"mailto:" + email}>
+              <i className="bi bi-envelope" aria-hidden />
+              {email}
+            </a>
+          </div>
         </div>
       </div>
-      <h2>Interests</h2>
+      {skills.length > 0 && (
+        <section>
+          <h2 className="profileHeading">
+            <i aria-hidden className="bi bi-terminal" /> Skills
+          </h2>
+          <ul className="skillGrid">
+            {skills.map((s, i) => {
+              const level = data.profile.levels?.[s];
+              const icon = skillIcons.get(s.toLowerCase()) ?? "cpu";
+              return (
+                <li
+                  key={s}
+                  style={
+                    { "--delay": (i % 5) * 70 + "ms" } as React.CSSProperties
+                  }
+                >
+                  <i aria-hidden className={"bi bi-" + icon} />
+                  <strong>{s}</strong>
+                  {typeof level === "number" ? (
+                    <>
+                      <span>{level}%</span>
+                      <div className="barTrack" aria-hidden>
+                        <div style={{ width: level + "%" }} />
+                      </div>
+                    </>
+                  ) : (
+                    <div className="signalLine" aria-hidden />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+      <h2 className="profileHeading">
+        <i className="bi bi-compass" aria-hidden />
+        Interests
+      </h2>
       <ul className="tags interests">
         {interests.map((s) => {
           const [icon, color] = interestIcons.get(s.trim().toLowerCase()) ?? [
@@ -85,25 +132,49 @@ function Resume({ data }: { data: Site }) {
   } = data;
   return (
     <>
-      <h2>{name}</h2>
-      <p>
-        {locationName} · <a href={"mailto:" + email}>{email}</a>
-      </p>
+      <div className="resumeHead">
+        <div>
+          <h2>{name}</h2>
+          <span>{data.profile.title}</span>
+        </div>
+        <div>
+          <span>
+            <i className="bi bi-geo-alt" aria-hidden /> {locationName}
+          </span>
+          <a href={"mailto:" + email}>{email}</a>
+        </div>
+      </div>
       <div className="columns">
         {["Education", "Work experience"].map((heading, i) => (
           <section key={heading}>
-            <h2>{heading}</h2>
-            {(i ? data.experience : data.education).map(
-              ({ title, date, lines }) => (
-                <article key={title}>
-                  <h3>{title}</h3>
-                  <time>{date}</time>
-                  {lines.map((line) => (
-                    <p key={line}>{line}</p>
-                  ))}
-                </article>
-              ),
-            )}
+            <h2 className="profileHeading">
+              <i
+                aria-hidden
+                className={i ? "bi bi-briefcase" : "bi bi-mortarboard"}
+              />
+              {heading}
+            </h2>
+            <div className="timeline">
+              {(i ? data.experience : data.education).map(
+                ({ title, date, lines }, index) => (
+                  <article key={title + index}>
+                    <span className="period">
+                      <i className="bi bi-calendar3" aria-hidden />
+                      {date}
+                    </span>
+                    <h3>{title}</h3>
+                    {lines[0] && <p>{lines[0]}</p>}
+                    {lines.length > 1 && (
+                      <ul>
+                        {lines.slice(1).map((line, j) => (
+                          <li key={j}>{line}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </article>
+                ),
+              )}
+            </div>
           </section>
         ))}
       </div>
@@ -134,7 +205,12 @@ export default async function Page({ params }: Props) {
   if (!title) notFound();
   const data = await site();
   return (
-    <div className="wrap section">
+    <div
+      className={
+        "wrap section" +
+        (["about", "resume"].includes(page) ? " profilePage" : "")
+      }
+    >
       <h1>{title}</h1>
       <p className="crumb">
         <Link href="/">Home</Link> / {title}

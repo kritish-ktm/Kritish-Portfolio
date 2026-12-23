@@ -84,6 +84,7 @@ export default function Circuit() {
     (destination.startsWith("/blog/") ? "Post" : "Page");
   return (
     <div
+      data-page-loader=""
       role="status"
       aria-label="Loading page"
       className={styles["main-container"]}

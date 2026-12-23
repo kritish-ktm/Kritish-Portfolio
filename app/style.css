@@ -427,17 +427,6 @@ nav a:is(:hover, :focus-visible) i {
 .crumb {
   margin: 20px 0 60px;
 }
-.bio,
-.columns {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 6%;
-}
-.bio img {
-  border-radius: 16px;
-  max-height: 450px;
-  object-position: center 70%;
-}
 .section h2 {
   font-size: 28px;
   margin: 32px 0 16px;
@@ -457,29 +446,6 @@ time {
 }
 .tags li {
   border-left: 2px solid var(--green);
-}
-.columns {
-  grid-template-columns: 1fr 1fr;
-}
-.columns article {
-  position: relative;
-  border-left: 2px solid var(--green);
-  padding: 0 0 20px 22px;
-}
-.columns article:before {
-  content: "";
-  position: absolute;
-  left: -9px;
-  top: 3px;
-  border: 2px solid var(--green);
-  background: black;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-}
-.columns h3 {
-  margin: 0 0 16px;
-  color: var(--green);
 }
 @media (max-width: 950px) {
   .bar button {
@@ -560,11 +526,7 @@ time {
     padding: 0 0 32px;
     max-width: 100%;
   }
-  .bio,
-  .columns {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
+
   .section {
     padding-top: 110px;
   }

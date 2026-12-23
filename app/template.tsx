@@ -21,7 +21,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
       { threshold: 0.04 },
     );
     const nodes = document.querySelectorAll(
-      "main .columns article,main .showcase article,main .postRow,main .barTrack,main .bio,main .visitor",
+      "main .columns article,main .showcase article,main .postRow,main .skillGrid li,main .bio,main .visitor",
     );
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
