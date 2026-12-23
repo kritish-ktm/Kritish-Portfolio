@@ -5,72 +5,104 @@ MIT License, Copyright (c) Vosoone (Vosoone) */
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: #090909;
   cursor: progress;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  width: 100%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at center, #07342373, transparent 65%),
+    linear-gradient(#1aff8c09 1px, transparent 1px) center/44px 44px,
+    linear-gradient(90deg, #1aff8c09 1px, transparent 1px) center/44px 44px,
+    #020706;
 }
-
 .loader {
-  max-width: 800px;
+  width: min(94vw, 800px, 128svh);
+  text-align: center;
+}
+.board {
+  position: relative;
+}
+.scope {
+  position: absolute;
+  inset: 0 20%;
+  opacity: 0.64;
+}
+.scope > div {
   width: 100%;
+  top: 50%;
+  right: 0;
 }
-
-.trace-bg {
-  stroke: #333;
-  stroke-width: 1.8;
+.board > svg {
+  position: relative;
+  width: 100%;
+  display: block;
+}
+.trace,
+.flow {
   fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
-
-.trace-flow {
-  stroke-width: 1.8;
-  fill: none;
-  stroke-dasharray: 40 400;
-  stroke-dashoffset: 438;
-  filter: drop-shadow(0 0 6px currentColor);
-  animation: flow 3s cubic-bezier(0.5, 0, 0.9, 1) infinite;
+.trace {
+  stroke: #208b62;
 }
-
-.yellow {
-  stroke: #ffea00;
-  color: #ffea00;
+.flow {
+  stroke: #92ffcd;
+  stroke-width: 3;
+  stroke-dasharray: 15 100;
+  filter: drop-shadow(0 0 5px #1cff8e);
+  animation: flow 1.25s linear infinite;
 }
-.blue {
-  stroke: #00ccff;
-  color: #00ccff;
+.brand {
+  font:
+    700 24px Arial,
+    sans-serif;
+  letter-spacing: 1px;
+  fill: #bcffe1;
+  filter: drop-shadow(0 0 7px #37ff8b88);
 }
-.green {
-  stroke: #00ff15;
-  color: #00ff15;
+.caption {
+  color: #a0c4b5;
+  font: 500 13px/1.5 monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  margin-top: clamp(10px, 2vh, 24px);
 }
-.purple {
-  stroke: #9900ff;
-  color: #9900ff;
+.caption span {
+  color: #5dffae;
 }
-.red {
-  stroke: #ff3300;
-  color: #ff3300;
+.track {
+  margin: 14px auto 0;
+  height: 2px;
+  width: min(70%, 220px);
+  background: #12432f;
 }
-
+.track::after {
+  content: "";
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, #18d26e, #aeffde);
+  box-shadow: 0 0 10px #18d26e;
+  animation: fill 2.5s linear both;
+}
 @keyframes flow {
+  from {
+    stroke-dashoffset: 15;
+  }
   to {
-    stroke-dashoffset: 0;
+    stroke-dashoffset: -100;
   }
 }
-
-.loader svg {
-  display: block;
-  width: 100%;
-  height: auto;
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .main-container {
     display: none;
-  }
-  .trace-flow {
-    animation: none;
   }
 }

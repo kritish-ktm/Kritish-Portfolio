@@ -19,7 +19,12 @@ test("circuit runs for 2.5 seconds only when changing pages", async ({
   });
   await nav.getByText("About", { exact: true }).click();
   await expect(loader).toBeVisible();
-  await expect(loader.locator("path")).toHaveCount(16);
+  await expect(loader.locator('svg[viewBox="0 0 800 480"] path')).toHaveCount(
+    16,
+  );
+  await expect(loader).toContainText("Loading About");
+  await expect(loader.getByText("KRITISH")).toBeAttached();
+  await page.screenshot({ path: "test-results/circuit.png" });
   await expect(loader).toHaveCount(0, { timeout: 4500 });
   const [start, end] = (await page
     .locator("body")
@@ -35,4 +40,18 @@ test("circuit runs for 2.5 seconds only when changing pages", async ({
   await nav.getByText("Blog", { exact: true }).click();
   await expect(page).toHaveURL(/\/blog$/);
   await expect(loader).toHaveCount(0);
+});
+
+test("phone loader fits the screen and labels its destination", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("navigation").getByText("Resume").click();
+  const loader = page.getByRole("status", { name: "Loading page" });
+  await expect(loader).toContainText("Loading Resume");
+  await expect(loader.locator("svg")).toHaveCount(2);
+  expect(await loader.evaluate((el) => el.scrollWidth)).toBe(320);
+  await page.screenshot({ path: "test-results/circuit-phone.png" });
 });

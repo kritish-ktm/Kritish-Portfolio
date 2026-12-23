@@ -4,15 +4,29 @@ MIT License, Copyright (c) Vosoone (Vosoone) */
 import { useEffect, useState } from "react";
 import styles from "./circuit.module.css";
 
+import Radar from "./radar";
+import { pages, hrefFor } from "./content";
+
+const traces = [
+  [100, 100, 200],
+  [80, 180, 180],
+  [60, 260, 150],
+  [100, 350, 200],
+  [700, 90, 560],
+  [740, 160, 580],
+  [720, 250, 590],
+  [680, 340, 570],
+];
+
 export default function Circuit() {
-  const [active, setActive] = useState(false);
+  const [destination, setDestination] = useState("");
   useEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let previous = location.pathname;
     let timer: number;
     function stop() {
       clearTimeout(timer);
-      setActive(false);
+      setDestination("");
     }
     function start(from: string, to: string) {
       if (
@@ -23,7 +37,7 @@ export default function Circuit() {
       )
         return;
       clearTimeout(timer);
-      setActive(true);
+      setDestination(to);
       timer = window.setTimeout(stop, 2500);
     }
     function navigate(e: MouseEvent) {
@@ -64,234 +78,79 @@ export default function Circuit() {
       reduced.removeEventListener("change", stop);
     };
   }, []);
-  if (!active) return null;
+  if (!destination) return null;
+  const label =
+    pages.find((page) => hrefFor(page) === destination) ??
+    (destination.startsWith("/blog/") ? "Post" : "Page");
   return (
     <div
       role="status"
       aria-label="Loading page"
       className={styles["main-container"]}
     >
-      <div className={styles["loader"]}>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 800 500"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <linearGradient
-              id="circuit-chipGradient"
-              x1="0"
-              y1="0"
-              x2="0"
-              y2="1"
-            >
-              <stop offset="0%" stopColor="#2d2d2d"></stop>
-              <stop offset="100%" stopColor="#0f0f0f"></stop>
-            </linearGradient>
-
-            <linearGradient
-              id="circuit-textGradient"
-              x1="0"
-              y1="0"
-              x2="0"
-              y2="1"
-            >
-              <stop offset="0%" stopColor="#eeeeee"></stop>
-              <stop offset="100%" stopColor="#888888"></stop>
-            </linearGradient>
-
-            <linearGradient
-              id="circuit-pinGradient"
-              x1="1"
-              y1="0"
-              x2="0"
-              y2="0"
-            >
-              <stop offset="0%" stopColor="#bbbbbb"></stop>
-              <stop offset="50%" stopColor="#888888"></stop>
-              <stop offset="100%" stopColor="#555555"></stop>
-            </linearGradient>
-          </defs>
-
-          <g aria-hidden="true">
-            <path
-              d="M100 100 H200 V210 H326"
-              className={styles["trace-bg"]}
-            ></path>
-            <path
-              d="M100 100 H200 V210 H326"
-              className={styles["trace-flow"] + " " + styles["purple"]}
-            ></path>
-
-            <path
-              d="M80 180 H180 V230 H326"
-              className={styles["trace-bg"]}
-            ></path>
-            <path
-              d="M80 180 H180 V230 H326"
-              className={styles["trace-flow"] + " " + styles["blue"]}
-            ></path>
-
-            <path
-              d="M60 260 H150 V250 H326"
-              className={styles["trace-bg"]}
-            ></path>
-            <path
-              d="M60 260 H150 V250 H326"
-              className={styles["trace-flow"] + " " + styles["yellow"]}
-            ></path>
-
-            <path
-              d="M100 350 H200 V270 H326"
-              className={styles["trace-bg"]}
-            ></path>
-            <path
-              d="M100 350 H200 V270 H326"
-              className={styles["trace-flow"] + " " + styles["green"]}
-            ></path>
-
-            <path
-              d="M700 90 H560 V210 H474"
-              className={styles["trace-bg"]}
-            ></path>
-            <path
-              d="M700 90 H560 V210 H474"
-              className={styles["trace-flow"] + " " + styles["blue"]}
-            ></path>
-
-            <path
-              d="M740 160 H580 V230 H474"
-              className={styles["trace-bg"]}
-            ></path>
-            <path
-              d="M740 160 H580 V230 H474"
-              className={styles["trace-flow"] + " " + styles["green"]}
-            ></path>
-
-            <path
-              d="M720 250 H590 V250 H474"
-              className={styles["trace-bg"]}
-            ></path>
-            <path
-              d="M720 250 H590 V250 H474"
-              className={styles["trace-flow"] + " " + styles["red"]}
-            ></path>
-
-            <path
-              d="M680 340 H570 V270 H474"
-              className={styles["trace-bg"]}
-            ></path>
-            <path
-              d="M680 340 H570 V270 H474"
-              className={styles["trace-flow"] + " " + styles["yellow"]}
-            ></path>
-          </g>
-
-          <rect
-            x="330"
-            y="190"
-            width="140"
-            height="100"
-            rx="20"
-            ry="20"
-            fill="url(#circuit-chipGradient)"
-            stroke="#222"
-            strokeWidth="3"
-            filter="drop-shadow(0 0 6px rgba(0,0,0,0.8))"
-          ></rect>
-
-          <g>
+      <div className={styles.loader} key={destination} aria-hidden="true">
+        <div className={styles.board}>
+          <div className={styles.scope}>
+            <Radar />
+          </div>
+          <svg viewBox="0 0 800 480">
+            <defs>
+              <linearGradient id="circuit-chipGradient" x2="0" y2="1">
+                <stop stopColor="#124433" />
+                <stop offset="1" stopColor="#02100c" />
+              </linearGradient>
+            </defs>
+            {traces.map(([x, y, bend], i) => {
+              const left = x < 400;
+              const pin = 210 + (i % 4) * 20;
+              const d = `M${x} ${y} H${bend} V${pin} H${left ? 326 : 474}`;
+              return (
+                <g key={y}>
+                  <path d={d} className={styles.trace} />
+                  <path
+                    d={d}
+                    className={styles.flow}
+                    pathLength="100"
+                    style={{ animationDelay: `${-i * 0.19}s` }}
+                  />
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r="10"
+                    stroke="#49f6a985"
+                    fill="#062219"
+                  />
+                  <circle cx={x} cy={y} r="4" fill="#93ffcf" />
+                  <rect
+                    x={left ? 321 : 469}
+                    y={pin - 5}
+                    width="10"
+                    height="10"
+                    fill="#5cfbb3"
+                    rx="2"
+                  />
+                </g>
+              );
+            })}
             <rect
-              x="322"
-              y="205"
-              width="8"
-              height="10"
-              fill="url(#circuit-pinGradient)"
-              rx="2"
-            ></rect>
-            <rect
-              x="322"
-              y="225"
-              width="8"
-              height="10"
-              fill="url(#circuit-pinGradient)"
-              rx="2"
-            ></rect>
-            <rect
-              x="322"
-              y="245"
-              width="8"
-              height="10"
-              fill="url(#circuit-pinGradient)"
-              rx="2"
-            ></rect>
-            <rect
-              x="322"
-              y="265"
-              width="8"
-              height="10"
-              fill="url(#circuit-pinGradient)"
-              rx="2"
-            ></rect>
-          </g>
-
-          <g>
-            <rect
-              x="470"
-              y="205"
-              width="8"
-              height="10"
-              fill="url(#circuit-pinGradient)"
-              rx="2"
-            ></rect>
-            <rect
-              x="470"
-              y="225"
-              width="8"
-              height="10"
-              fill="url(#circuit-pinGradient)"
-              rx="2"
-            ></rect>
-            <rect
-              x="470"
-              y="245"
-              width="8"
-              height="10"
-              fill="url(#circuit-pinGradient)"
-              rx="2"
-            ></rect>
-            <rect
-              x="470"
-              y="265"
-              width="8"
-              height="10"
-              fill="url(#circuit-pinGradient)"
-              rx="2"
-            ></rect>
-          </g>
-
-          <text
-            x="400"
-            y="240"
-            fontFamily="Arial, sans-serif"
-            fontSize="22"
-            fill="url(#circuit-textGradient)"
-            textAnchor="middle"
-            alignmentBaseline="middle"
-          >
-            Loading
-          </text>
-
-          <circle cx="100" cy="100" r="5" fill="black"></circle>
-          <circle cx="80" cy="180" r="5" fill="black"></circle>
-          <circle cx="60" cy="260" r="5" fill="black"></circle>
-          <circle cx="100" cy="350" r="5" fill="black"></circle>
-
-          <circle cx="700" cy="90" r="5" fill="black"></circle>
-          <circle cx="740" cy="160" r="5" fill="black"></circle>
-          <circle cx="720" cy="250" r="5" fill="black"></circle>
-          <circle cx="680" cy="340" r="5" fill="black"></circle>
-        </svg>
+              x="330"
+              y="190"
+              width="140"
+              height="100"
+              rx="20"
+              fill="url(#circuit-chipGradient)"
+              stroke="#4bfca8"
+              strokeWidth="2"
+            />
+            <text x="400" y="248" textAnchor="middle" className={styles.brand}>
+              KRITISH
+            </text>
+          </svg>
+        </div>
+        <div className={styles.caption}>
+          Loading <span>{label}</span>
+        </div>
+        <div className={styles.track} />
       </div>
     </div>
   );
