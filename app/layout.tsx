@@ -8,6 +8,7 @@ import "@fontsource/roboto/latin-400.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "./style.css";
 import { Header } from "./ui";
+import PublicOnly from "./public-only";
 import Footer from "./footer";
 import { name } from "./content";
 export const metadata: Metadata = {
@@ -33,9 +34,13 @@ export default async function Layout({
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <Header />
+        <PublicOnly>
+          <Header />
+        </PublicOnly>
         <main id="main">{children}</main>
-        <Footer profile={profile} contact={contact} socials={socials} />
+        <PublicOnly>
+          <Footer profile={profile} contact={contact} socials={socials} />
+        </PublicOnly>
       </body>
     </html>
   );

@@ -1,10 +1,13 @@
-import { configured } from "../../database";
+import { redirect } from "next/navigation";
+import { configured, authClient, isOwner } from "../../database";
 import { login } from "../actions";
 export default async function Login({
   searchParams,
 }: {
   searchParams: Promise<{ failed?: string }>;
 }) {
+  const client = await authClient();
+  if (client && (await isOwner(client))) redirect("/admin");
   const { failed } = await searchParams;
   return (
     <div className="wrap section admin login">

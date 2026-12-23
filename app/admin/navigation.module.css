@@ -1,0 +1,112 @@
+.shell {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #030f0cec;
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid #54ffaf42;
+  box-shadow: 0 6px 24px #0006;
+}
+.row,
+.tabs,
+.brand,
+.actions,
+.tabs a {
+  display: flex;
+  align-items: center;
+}
+.row,
+.tabs {
+  width: min(92%, 960px);
+  margin: auto;
+}
+.row {
+  justify-content: space-between;
+  padding: 12px 0;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.brand {
+  letter-spacing: 0.1em;
+  color: white;
+  font-weight: 700;
+  gap: 9px;
+}
+.brand i,
+.tabs i {
+  color: #58ffb4;
+}
+.brand span {
+  font: 13px monospace;
+  color: #90ceb2;
+  text-transform: uppercase;
+}
+.actions {
+  gap: 18px;
+  font-size: 14px;
+}
+.actions a {
+  color: #c6e7d8;
+}
+.actions button {
+  font: inherit;
+  background: #0a1c16;
+  border: 1px solid #5affad66;
+  border-radius: 20px;
+  padding: 8px 15px;
+  color: #67ffb5;
+  cursor: pointer;
+}
+.tabs {
+  gap: 6px;
+  padding-bottom: 12px;
+}
+.tabs a {
+  gap: 9px;
+  justify-content: center;
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 15px;
+  color: #def5e9;
+}
+.tabs a[aria-current] {
+  background: #1bff9621;
+  box-shadow: inset 0 0 0 1px #54ffaf59;
+  color: #65ffb5;
+}
+.tabs a:hover,
+.actions button:hover {
+  background: #154834;
+  text-decoration: none;
+}
+@media (max-width: 540px) {
+  .brand {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .brand span {
+    font-size: 10px;
+  }
+  .actions {
+    font-size: 12px;
+    gap: 10px;
+  }
+  .actions button {
+    padding: 7px 10px;
+  }
+  .tabs a {
+    font-size: 12px;
+    flex-direction: column;
+    gap: 0;
+    padding: 5px 0;
+  }
+  .tabs i {
+    font-size: 16px;
+  }
+}
+@media (max-height: 500px) {
+  .shell {
+    position: static;
+  }
+}

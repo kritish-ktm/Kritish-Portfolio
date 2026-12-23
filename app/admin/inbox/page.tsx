@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { requireOwner } from "../../database";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
@@ -31,7 +30,6 @@ export default async function Inbox() {
   ]);
   return (
     <div className="wrap section admin">
-      <Link href="/admin">← Site editor</Link>
       <h1>Inbox</h1>
       <h2>Comments</h2>
       {comments.error

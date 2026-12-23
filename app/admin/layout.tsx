@@ -1,3 +1,4 @@
+import AdminNavigation from "./navigation";
 import "./admin.css";
 export const metadata = {
   title: "Administration",
@@ -5,5 +6,10 @@ export const metadata = {
 };
 export const dynamic = "force-dynamic";
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      <AdminNavigation />
+      {children}
+    </>
+  );
 }

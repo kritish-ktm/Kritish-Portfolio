@@ -9,7 +9,6 @@ export default async function BlogAdmin() {
     .order("created_at", { ascending: false });
   return (
     <div className="wrap section admin">
-      <Link href="/admin">← Site editor</Link>
       <h1>Blog</h1>
       <Link href="/admin/blog/new">+ New post</Link>
       {error ? (
@@ -30,7 +29,13 @@ export default async function BlogAdmin() {
                 <Link href={"/admin/blog/" + post.id}>{post.title}</Link>
               </h2>
               {status === "Published" && (
-                <Link href={"/blog/" + post.slug}>View post ↗</Link>
+                <Link
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href={"/blog/" + post.slug}
+                >
+                  View post ↗
+                </Link>
               )}
             </article>
           );

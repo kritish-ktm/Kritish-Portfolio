@@ -104,3 +104,12 @@
 .admin img {
   max-width: 100%;
 }
+.section.admin {
+  padding-top: 36px;
+}
+.section.admin.login {
+  padding-top: clamp(60px, 16vh, 160px);
+}
+.admin :is(input, textarea, button, summary, select, [contenteditable]) {
+  scroll-margin-top: 155px;
+}
