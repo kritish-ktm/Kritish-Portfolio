@@ -113,3 +113,7 @@
 .admin :is(input, textarea, button, summary, select, [contenteditable]) {
   scroll-margin-top: 155px;
 }
+.login form,
+.login details {
+  margin: 20px 0;
+}

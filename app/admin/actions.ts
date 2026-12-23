@@ -2,7 +2,8 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { authClient, isOwner, requireOwner } from "../database";
+import { deviceStatus } from "../device";
+import { authClient, requireOwner } from "../database";
 import { schema } from "../site";
 export async function login(form: FormData) {
   const client = await authClient(true);
@@ -12,7 +13,7 @@ export async function login(form: FormData) {
   if (client && credentials.success) {
     const { error } = await client.auth.signInWithPassword(credentials.data);
     if (!error) {
-      if (await isOwner(client)) redirect("/admin");
+      if ((await deviceStatus(client)) !== "denied") redirect("/admin/login");
       await client.auth.signOut({ scope: "local" });
     }
   }

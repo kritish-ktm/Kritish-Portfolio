@@ -1,3 +1,4 @@
+import { deviceStatus } from "./device";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -30,8 +31,8 @@ export async function authClient(writable = false) {
 export async function isOwner(
   client: NonNullable<Awaited<ReturnType<typeof authClient>>>,
 ) {
-  const { data, error } = await client.auth.getUser();
-  if (error || !data.user) return false;
+  if ((await deviceStatus(client)) !== "active") return false;
+
   const result = await client.rpc("is_portfolio_owner");
   return !result.error && result.data === true;
 }

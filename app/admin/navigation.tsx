@@ -9,6 +9,7 @@ const sections = [
   ["/admin/portfolio", "Portfolio", "grid", "/portfolio"],
   ["/admin/blog", "Blog", "journal-text", "/blog"],
   ["/admin/inbox", "Inbox", "inbox", "/contact"],
+  ["/admin/devices", "Devices", "shield-lock", "/"],
 ] as const;
 
 export default function AdminNavigation() {

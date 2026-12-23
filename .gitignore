@@ -8,3 +8,4 @@ next-env.d.ts
 test-results/
 /hero-bg-1.jpg
 /pp.jpeg
+supabase/.temp/

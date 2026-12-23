@@ -110,3 +110,11 @@
     position: static;
   }
 }
+@media (max-width: 420px) {
+  .tabs {
+    gap: 2px;
+  }
+  .tabs a {
+    font-size: 11px;
+  }
+}
