@@ -18,19 +18,14 @@ export default function Network() {
       height = 0;
     let nodes: { x: number; y: number; phase: number }[] = [];
     const pointer = { x: 0, y: 0, active: false };
+    let touchId: number | null = null;
+    let holdUntil = 0;
     let px = 0,
       py = 0,
       intensity = 0;
-    function follow(event: PointerEvent) {
-      // The badge captures its pointer, so this also covers moves outside its bounds.
-      if (event.target instanceof Element && event.target.closest(".anchor")) {
-        leave();
-        intensity = 0;
-        return;
-      }
-      if (!event.isPrimary) return;
-      pointer.x = event.clientX;
-      pointer.y = event.clientY;
+    function track(point: Touch | PointerEvent) {
+      pointer.x = point.clientX;
+      pointer.y = point.clientY;
       if (!pointer.active && intensity < 0.01) {
         px = pointer.x;
         py = pointer.y;
@@ -39,26 +34,81 @@ export default function Network() {
     }
     function leave() {
       pointer.active = false;
+      holdUntil = 0;
+    }
+    function ignoreCard(target: EventTarget | null) {
+      if (!(target instanceof Element && target.closest(".anchor")))
+        return false;
+      leave();
+      intensity = 0;
+      return true;
+    }
+    function follow(event: PointerEvent) {
+      if (
+        event.pointerType === "touch" ||
+        !event.isPrimary ||
+        ignoreCard(event.target)
+      )
+        return;
+      track(event);
+    }
+    // Pointer events are cancelled once the browser takes over scrolling.
+    // Passive touch events keep tracking the original finger through that handoff.
+    function touchStart(event: TouchEvent) {
+      reset();
+      if (event.touches.length !== 1 || ignoreCard(event.target)) return;
+      const finger = event.touches[0];
+      touchId = finger.identifier;
+      track(finger);
+    }
+    function touchMove(event: TouchEvent) {
+      const finger = event.touches[0];
+      if (finger?.identifier === touchId) track(finger);
+    }
+    function touchEnd() {
+      if (touchId === null) return;
+      touchId = null;
+      pointer.active = false;
+      holdUntil = performance.now() + 380;
+    }
+    function reset() {
+      touchId = null;
+      leave();
+      intensity = 0;
     }
     function release(event: PointerEvent) {
-      if (event.pointerType !== "mouse") leave();
+      if (event.pointerType === "pen") leave();
+    }
+    function pointerExit(event: PointerEvent) {
+      if (event.pointerType !== "touch") leave();
     }
     function resize() {
       width = canvas!.clientWidth;
       height = canvas!.clientHeight;
       const scale = Math.min(devicePixelRatio, 1.5);
-      canvas!.width = width * scale;
-      canvas!.height = height * scale;
+      const pixelsWide = Math.round(width * scale);
+      const pixelsHigh = Math.round(height * scale);
+      if (
+        nodes.length &&
+        canvas!.width === pixelsWide &&
+        canvas!.height === pixelsHigh
+      )
+        return;
+      canvas!.width = pixelsWide;
+      canvas!.height = pixelsHigh;
       ctx!.setTransform(scale, 0, 0, scale, 0, 0);
       const count = Math.min(
         150,
         Math.ceil((width * height) / (width < 720 ? 7600 : 11200)),
       );
-      nodes = Array.from({ length: count }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        phase: Math.random() * Math.PI * 2,
-      }));
+      // Keep existing positions in viewport fractions across toolbar resizes.
+      nodes.length = Math.min(nodes.length, count);
+      while (nodes.length < count)
+        nodes.push({
+          x: Math.random(),
+          y: Math.random(),
+          phase: Math.random() * Math.PI * 2,
+        });
     }
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw);
@@ -67,16 +117,18 @@ export default function Network() {
       const t = now / 1000;
       const reach =
         width < 720
-          ? 152
+          ? 166
           : Math.max(202, Math.sqrt((width * height) / 150) * 1.85);
       const radius = reach * 1.25;
       px += (pointer.x - px) * 0.42;
       py += (pointer.y - py) * 0.42;
-      intensity += ((pointer.active ? 1 : 0) - intensity) * 0.15;
+      const attracting = pointer.active || now < holdUntil;
+      intensity +=
+        ((attracting ? 1 : 0) - intensity) * (touchId !== null ? 0.32 : 0.15);
       ctx.clearRect(0, 0, width, height);
       const points = nodes.map(({ x, y, phase: p }) => {
-        x += 24 * Math.sin(t * 0.36 + p);
-        y += 29 * Math.cos(t * 0.29 + 2 * p);
+        x = x * width + 24 * Math.sin(t * 0.36 + p);
+        y = y * height + 29 * Math.cos(t * 0.29 + 2 * p);
         const dx = px - x,
           dy = py - y;
         const pull = intensity * Math.max(0, 1 - Math.hypot(dx, dy) / radius);
@@ -147,6 +199,7 @@ export default function Network() {
     };
     function visibility() {
       cancelAnimationFrame(frame);
+      reset();
       if (!document.hidden) frame = requestAnimationFrame(draw);
     }
     resize();
@@ -155,9 +208,13 @@ export default function Network() {
     window.addEventListener("pointermove", follow, { passive: true });
     window.addEventListener("pointerdown", follow, { passive: true });
     window.addEventListener("pointerup", release);
-    window.addEventListener("pointercancel", leave);
-    document.documentElement.addEventListener("pointerleave", leave);
-    window.addEventListener("blur", leave);
+    window.addEventListener("pointercancel", pointerExit);
+    document.documentElement.addEventListener("pointerleave", pointerExit);
+    window.addEventListener("touchstart", touchStart, { passive: true });
+    window.addEventListener("touchmove", touchMove, { passive: true });
+    window.addEventListener("touchend", touchEnd, { passive: true });
+    window.addEventListener("touchcancel", reset, { passive: true });
+    window.addEventListener("blur", reset);
     document.addEventListener("visibilitychange", visibility);
     return () => {
       cancelAnimationFrame(frame);
@@ -165,9 +222,13 @@ export default function Network() {
       window.removeEventListener("pointermove", follow);
       window.removeEventListener("pointerdown", follow);
       window.removeEventListener("pointerup", release);
-      window.removeEventListener("pointercancel", leave);
-      document.documentElement.removeEventListener("pointerleave", leave);
-      window.removeEventListener("blur", leave);
+      window.removeEventListener("pointercancel", pointerExit);
+      document.documentElement.removeEventListener("pointerleave", pointerExit);
+      window.removeEventListener("touchstart", touchStart);
+      window.removeEventListener("touchmove", touchMove);
+      window.removeEventListener("touchend", touchEnd);
+      window.removeEventListener("touchcancel", reset);
+      window.removeEventListener("blur", reset);
       document.removeEventListener("visibilitychange", visibility);
     };
   }, [enabled]);

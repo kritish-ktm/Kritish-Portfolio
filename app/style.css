@@ -233,6 +233,12 @@ nav a:is(:hover, :focus-visible) i {
 .network.home {
   opacity: 1;
 }
+@media (hover: none) and (pointer: coarse) {
+  .network {
+    /* Keep the same canvas when mobile browser controls slide away. */
+    height: 100lvh;
+  }
+}
 .intro {
   text-shadow:
     0 2px 6px #000,

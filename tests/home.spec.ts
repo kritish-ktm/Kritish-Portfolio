@@ -7,6 +7,7 @@ async function observePointerGlow(page: Page) {
     const gradient = ctx.createRadialGradient.bind(ctx);
     ctx.createRadialGradient = (...args) => {
       canvas.dataset.glow = "on";
+      canvas.dataset.glowY = String(Math.round(args[1]));
       return gradient(...args);
     };
   });
@@ -131,6 +132,42 @@ test("mobile touch drag and page scrolling outside the card", async ({
   expect((await card.boundingBox())!.x).toBeGreaterThan(70);
   await swipe(320, 530, 0, -200);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await page.close();
+});
+
+test("quick taps light up the network and a scrolling swipe tracks the finger", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 700 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 3,
+  });
+  await page.goto("http://127.0.0.1:3198/");
+  const canvas = page.locator("canvas.network");
+  await expect(canvas).toBeVisible();
+  await observePointerGlow(page);
+  await page.touchscreen.tap(310, 470);
+  await expect(canvas).toHaveAttribute("data-glow-y", "470");
+  const client = await page.context().newCDPSession(page);
+  for (const y of [540, 490, 440, 390, 340, 290]) {
+    await client.send("Input.dispatchTouchEvent", {
+      type: y === 540 ? "touchStart" : "touchMove",
+      touchPoints: [{ x: 340, y }],
+    });
+  }
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await expect
+    .poll(async () => Number(await canvas.getAttribute("data-glow-y")))
+    .toBeLessThan(305);
+  await client.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await page.screenshot({ path: "test-results/mobile-network.png" });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(canvas).toHaveCount(0);
   await page.close();
 });
 
