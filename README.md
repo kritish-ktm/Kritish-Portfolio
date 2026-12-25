@@ -45,3 +45,13 @@ Use /admin to preview the ID card, select colors, upload a portrait and edit you
 ## Stage 7 – production
 
 Run npm run check, npm run build and npm test. The browser suite launches a local production server. Set SITE_URL to the canonical origin (without a trailing slash) when switching to a custom domain. The default uses the Vercel production URL. Deploy from this workspace with vercel deploy --prod after configuring environment variables. Keep originals, deployment credentials and .env.local out of source control. The original static files are still tracked in the old Git history. Check /sitemap.xml, /robots.txt and the signed-out redirect on /admin after deploying. Roll back via the Vercel project’s Deployments page if necessary.
+
+## Pages and problem reports
+
+For a fresh database, apply supabase/migrations/20261225181616_site_pages_and_reports.sql after supabase/submissions.sql and the owner migrations. The Portfolio database already has this update.
+
+Open /admin/pages to manage menu labels, introductory text, custom plain-text pages and visibility. Use index for the root page when restoring Home. A page URL stays fixed after creation. Hidden pages are omitted from navigation and the sitemap. Turning Home off redirects / to the first live page. With all pages off, / shows an offline message. Deleting a page removes its own text. Restoring a built-in page reconnects the separately managed content. Shared data such as profile details in the footer remains visible where used.
+
+Report a problem opens in the public footer. Reports use the submission spam filters and shared rate limit. An email is optional. Review, resolve, reopen or delete reports at /admin/inbox. Reports stay in the inbox without sending contact notifications.
+
+Run npm run build followed by npm test. The admin navigation test exercises both workflows with a loopback Supabase substitute.

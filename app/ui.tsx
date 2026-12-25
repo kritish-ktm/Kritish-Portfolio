@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { pages, hrefFor } from "./content";
+import { pageUrl } from "./page-model";
 
 const query = "(prefers-reduced-motion: reduce)";
 function subscribe(cb: () => void) {
@@ -27,7 +27,11 @@ const navIcons: Record<string, string> = {
   Contact: "send",
 };
 
-export function Header() {
+export function Header({
+  pages,
+}: {
+  pages: { title: string; slug: string }[];
+}) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -45,7 +49,14 @@ export function Header() {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >
-      <div className="wrap bar">
+      <div
+        className={
+          "wrap bar" +
+          (pages.length > 6 || pages.some((p) => p.title.length > 10)
+            ? " compact"
+            : "")
+        }
+      >
         <Link className="logo" href="/" onClick={() => setOpen(false)}>
           Kritish<span aria-hidden="true">Kritish</span>
         </Link>
@@ -59,20 +70,23 @@ export function Header() {
           <i className={open ? "bi bi-x-lg" : "bi bi-list"} />
         </button>
         <nav id="nav" aria-label="Main" className={open ? "open" : ""}>
-          {pages.map((page) => (
+          {pages.map(({ title: page, slug }) => (
             <Link
-              key={page}
-              href={hrefFor(page)}
+              key={slug}
+              href={pageUrl(slug)}
               aria-current={
-                path === hrefFor(page)
+                path === pageUrl(slug)
                   ? "page"
-                  : path.startsWith(hrefFor(page) + "/")
+                  : path.startsWith(pageUrl(slug) + "/")
                     ? "location"
                     : undefined
               }
               onClick={() => setOpen(false)}
             >
-              <i aria-hidden className={"bi bi-" + navIcons[page]} />
+              <i
+                aria-hidden
+                className={"bi bi-" + (navIcons[page] ?? "file-text")}
+              />
               {page}
             </Link>
           ))}

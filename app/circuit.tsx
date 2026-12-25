@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import styles from "./circuit.module.css";
 
 import Radar from "./radar";
-import { pages, hrefFor } from "./content";
+import { pageUrl } from "./page-model";
 
 const traces = [
   [100, 100, 200],
@@ -18,7 +18,11 @@ const traces = [
   [680, 340, 570],
 ];
 
-export default function Circuit() {
+export default function Circuit({
+  pages,
+}: {
+  pages: { slug: string; title: string }[];
+}) {
   const [destination, setDestination] = useState("");
   useEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -80,7 +84,7 @@ export default function Circuit() {
   }, []);
   if (!destination) return null;
   const label =
-    pages.find((page) => hrefFor(page) === destination) ??
+    pages.find((page) => pageUrl(page.slug) === destination)?.title ??
     (destination.startsWith("/blog/") ? "Post" : "Page");
   return (
     <div

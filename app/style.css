@@ -1219,3 +1219,83 @@ time {
     border-radius: 20px;
   }
 }
+.pageCopy {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+  max-width: 70ch;
+  margin: 1.25rem 0;
+}
+.profilePage h1,
+.intro h1,
+.admin .postRow {
+  overflow-wrap: anywhere;
+}
+.reportButton {
+  color: #b6dfcf;
+  font: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid #65ffbb45;
+  border-radius: 22px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.reportButton:hover {
+  border-color: #58ffab;
+  color: #58ffab;
+}
+.reportDialog {
+  width: min(92vw, 510px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid #58ffab70;
+  border-radius: 20px;
+  background: #051714;
+  color: white;
+  max-height: 90dvh;
+}
+.reportDialog::backdrop {
+  background: #000b;
+  backdrop-filter: blur(4px);
+}
+.reportDialog .visitor {
+  margin: 0;
+}
+.reportDialog p {
+  color: #bcceca;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  margin-bottom: 16px;
+}
+.reportDialog .visitor .closeReport {
+  float: right;
+  background: none;
+  color: white;
+  padding: 0;
+  width: 44px;
+  font-size: 26px;
+}
+.reportDialog h2 {
+  font-size: 23px;
+}
+.bar.compact nav a {
+  height: auto;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+@media (min-width: 951px) {
+  .bar.compact nav {
+    overflow-x: auto;
+    max-width: 70%;
+    border-radius: 16px;
+  }
+  .bar.compact nav a {
+    flex: none;
+    white-space: nowrap;
+  }
+}

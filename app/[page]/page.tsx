@@ -4,7 +4,7 @@ import Posts from "../posts";
 import { notFound } from "next/navigation";
 import Showcase from "../showcase";
 import Link from "next/link";
-import { pages } from "../content";
+import { livePage } from "../page-data";
 import { site } from "../database";
 import type { Site } from "../site";
 import { Portrait, Socials } from "../ui";
@@ -13,7 +13,7 @@ type Props = { params: Promise<{ page: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const { page } = await params;
-  return { title: pages.find((p) => p.toLowerCase() === page) };
+  return { title: (await livePage(page))?.title };
 }
 const interestIcons = new Map([
   ["web development", ["code-slash", "#ffbb2c"]],
@@ -32,7 +32,7 @@ const skillIcons = new Map([
   ["ui/ux design", "bezier2"],
   ["python", "filetype-py"],
 ]);
-function About({ data }: { data: Site }) {
+function About({ data, hasResume }: { data: Site; hasResume: boolean }) {
   const {
     profile: { name },
     contact: { email },
@@ -60,9 +60,11 @@ function About({ data }: { data: Site }) {
               <p key={i}>{line}</p>
             ))}
           <div className="profileLinks">
-            <Link href="/resume">
-              View resume <i className="bi bi-arrow-up-right" aria-hidden />
-            </Link>
+            {hasResume && (
+              <Link href="/resume">
+                View resume <i className="bi bi-arrow-up-right" aria-hidden />
+              </Link>
+            )}
             <a href={"mailto:" + email}>
               <i className="bi bi-envelope" aria-hidden />
               {email}
@@ -209,17 +211,24 @@ function Contact({ data }: { data: Site }) {
 }
 export default async function Page({ params }: Props) {
   const { page } = await params;
-  const title = pages.slice(1).find((p) => p.toLowerCase() === page);
-  if (!title) notFound();
+  const entry = await livePage(page);
+  if (!entry || page === "index") notFound();
+  const { title, body } = entry;
   const data = await site();
   return (
     <div className="wrap section profilePage">
       <h1>{title}</h1>
       <p className="crumb">
-        <Link href="/">Home</Link> / {title}
+        {(await livePage("index")) && (
+          <>
+            <Link href="/">{(await livePage("index"))?.title}</Link> /{" "}
+          </>
+        )}
+        {title}
       </p>
+      {body && <p className="pageCopy">{body}</p>}
       {page === "about" ? (
-        <About data={data} />
+        <About data={data} hasResume={!!(await livePage("resume"))} />
       ) : page === "resume" ? (
         <Resume data={data} />
       ) : page === "contact" ? (
@@ -229,9 +238,9 @@ export default async function Page({ params }: Props) {
         </div>
       ) : page === "blog" ? (
         <Posts />
-      ) : (
-        <Showcase />
-      )}
+      ) : page === "portfolio" ? (
+        <Showcase hasBlog={!!(await livePage("blog"))} />
+      ) : null}
     </div>
   );
 }

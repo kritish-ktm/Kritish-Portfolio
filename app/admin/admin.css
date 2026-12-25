@@ -1,3 +1,21 @@
+.pagePanel {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.pagePanel small {
+  color: #81ffbe;
+  font: 14px monospace;
+  margin-left: 12px;
+}
+.admin .removePage {
+  border-color: #ff8e86;
+  color: #ffaba5;
+  margin: 8px;
+}
+.pagePanel output {
+  display: block;
+  margin-top: 8px;
+}
 .admin {
   max-width: 820px;
 }

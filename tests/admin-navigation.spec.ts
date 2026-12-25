@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
+import { defaultPages } from "../app/page-model";
 
 // Keep sign-in and logout entirely on loopback. Never use a real owner's credentials.
 test("owner stays in admin across routes and reloads until sign out", async ({
@@ -27,12 +28,61 @@ test("owner stays in admin across routes and reloads until sign out", async ({
   let mfa = false;
   let active = false;
   const browserKey = randomUUID().replaceAll("-", "").repeat(2);
+  let pages = [...defaultPages];
+  let report = "";
+  let resolved = false;
+  const reportId = randomUUID();
   const api = createServer(async (req, res) => {
     const path = req.url?.split("?")[0];
     const valid = signedIn && req.headers.authorization === "Bearer " + token;
     function send(data: unknown, status = 200) {
       res.writeHead(status, { "Content-Type": "application/json" });
       res.end(JSON.stringify(data));
+    }
+    if (path === "/rest/v1/messages" && valid && active) {
+      if (req.method === "GET")
+        return send(
+          report && req.url?.includes("not.is.null")
+            ? [
+                {
+                  id: reportId,
+                  report_path: report,
+                  message: "Link missing",
+                  resolved,
+                  created_at: new Date().toISOString(),
+                },
+              ]
+            : [],
+        );
+      if (req.method === "DELETE") report = "";
+      else {
+        let raw = "";
+        for await (const part of req) raw += part;
+        resolved = JSON.parse(raw).resolved;
+      }
+      return send({ id: reportId });
+    }
+    if (path === "/rest/v1/site_pages") {
+      if (req.method === "GET")
+        return send(pages.filter((p) => valid || p.enabled));
+      if (!valid || !active) return send({}, 403);
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      const row = raw ? JSON.parse(raw) : null;
+      const slug =
+        row?.slug ??
+        new URL(req.url!, "http://localhost").searchParams
+          .get("slug")
+          ?.slice(3);
+      pages = pages.filter((p) => p.slug !== slug);
+      if (row) pages.push(row);
+      return send({ slug });
+    }
+    if (path === "/rest/v1/rpc/receive_submission") {
+      let raw = "";
+      for await (const chunk of req) raw += chunk;
+      report = JSON.parse(raw).payload.report;
+      return send(true);
     }
     if (path === "/auth/v1/token") {
       let text = "";
@@ -106,6 +156,7 @@ test("owner stays in admin across routes and reloads until sign out", async ({
         ...process.env,
         SUPABASE_URL: "http://127.0.0.1:" + addr.port,
         SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+        SUBMISSION_SECRET: randomUUID(),
         VERCEL: "0",
       },
       windowsHide: true,
@@ -126,16 +177,14 @@ test("owner stays in admin across routes and reloads until sign out", async ({
     await expect(page.getByText("Approve this browser")).toBeVisible();
     await page.goto(base + "/admin/inbox");
     await expect(page.getByText("Approve this browser")).toBeVisible();
-    await page
-      .context()
-      .addCookies([
-        {
-          url: base,
-          name: "portfolio-device",
-          value: browserKey,
-          httpOnly: true,
-        },
-      ]);
+    await page.context().addCookies([
+      {
+        url: base,
+        name: "portfolio-device",
+        value: browserKey,
+        httpOnly: true,
+      },
+    ]);
     await page.goto(base + "/admin/portfolio");
     await expect(page).toHaveURL(base + "/admin/login");
     const code = page.getByLabel("Six-digit authenticator code");
@@ -148,6 +197,50 @@ test("owner stays in admin across routes and reloads until sign out", async ({
     await page.getByText("Verify and continue").click();
     await expect(page).toHaveURL(base + "/admin");
     const nav = page.getByRole("navigation", { name: "Admin" });
+    await nav.getByText("Pages").click();
+    await page.getByText("+ Create page").click();
+    const create = page.locator(".pagePanel[open]");
+    await create.getByLabel("URL slug").fill("notes");
+    await create.getByLabel("Page title").fill("Notes");
+    await create.getByLabel("Page content").fill("Public notebook");
+    await create.getByRole("button", { name: "Create page" }).click();
+    const panel = page.locator(".pagePanel").filter({ hasText: "Notes" });
+    await expect(panel.locator("summary")).toContainText("Off");
+    await panel.locator("summary").click();
+    await panel.getByLabel("Visible").check();
+    await panel.getByLabel("Page title").fill("Notes archive");
+    await panel.getByText("Save changes").click();
+    await expect(panel.locator("summary")).toContainText("Live");
+    await page.goto(base + "/notes?private=1");
+    await expect(
+      page.getByRole("heading", { name: "Notes archive" }),
+    ).toBeVisible();
+    await page.getByText("Report a problem").first().click();
+    await page.getByLabel("What went wrong?").fill("Link missing");
+    await page.getByText("Send report").click();
+    await expect(page.getByText("Report received. Thank you!")).toBeVisible();
+    expect(report).toBe("/notes");
+    await page.goto(base + "/admin/inbox");
+    await expect(page.getByText("Link missing")).toBeVisible();
+    await page.getByText("Mark resolved").click();
+    await page.getByText("Reopen").click();
+    await expect(page.getByText("Mark resolved")).toBeVisible();
+    await page.getByText("Delete report").click();
+    await page.getByText("Confirm deletion").click();
+    await expect(page.getByText("Link missing")).toHaveCount(0);
+    expect(report).toBe("");
+    await page.goto(base + "/admin/pages");
+    await panel.locator("summary").click();
+    await panel.getByLabel("Visible").uncheck();
+    await panel.getByText("Save changes").click();
+    await expect(panel.locator("summary")).toContainText("Off");
+    await page.goto(base + "/notes");
+    await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+    await page.goto(base + "/admin/pages");
+    await panel.locator("summary").click();
+    page.once("dialog", (dialog) => dialog.accept());
+    await panel.getByText("Delete page").click();
+    await expect(panel).toHaveCount(0);
     for (const section of ["Portfolio", "Blog", "Inbox", "Site editor"]) {
       await nav.getByRole("link", { name: section }).click();
       await expect(

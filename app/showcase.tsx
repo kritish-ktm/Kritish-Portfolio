@@ -1,14 +1,18 @@
 import type { CSSProperties } from "react";
 import { projects } from "./project-data";
 import { imageUrl } from "./projects";
-export default async function Showcase() {
+export default async function Showcase({
+  hasBlog = true,
+}: {
+  hasBlog?: boolean;
+}) {
   const { items, design } = await projects();
   if (!items.length)
     return (
       <section className="emptyProjects">
         <i aria-hidden className="bi bi-folder2-open" />
         <h2>No published projects yet</h2>
-        <a href="/blog">Read the blog ↗</a>
+        {hasBlog && <a href="/blog">Read the blog ↗</a>}
       </section>
     );
   return (

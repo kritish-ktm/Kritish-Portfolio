@@ -6,6 +6,7 @@ import styles from "./navigation.module.css";
 
 const sections = [
   ["/admin", "Site editor", "sliders", "/"],
+  ["/admin/pages", "Pages", "files", "/"],
   ["/admin/portfolio", "Portfolio", "grid", "/portfolio"],
   ["/admin/blog", "Blog", "journal-text", "/blog"],
   ["/admin/inbox", "Inbox", "inbox", "/contact"],

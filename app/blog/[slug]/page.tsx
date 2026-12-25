@@ -1,3 +1,4 @@
+import { livePage } from "../../page-data";
 import Comments from "../../comments";
 import { cache } from "react";
 import { notFound } from "next/navigation";
@@ -8,7 +9,7 @@ import { clean } from "../../blog-html";
 import Story from "../../story";
 type Props = { params: Promise<{ slug: string }> };
 const load = cache(async (slug: string) => {
-  if (!slugPattern.test(slug)) notFound();
+  if (!slugPattern.test(slug) || !(await livePage("blog"))) notFound();
   const db = publicClient();
   if (!db) notFound();
   const { data, error } = await db
@@ -39,7 +40,7 @@ export default async function Article({ params }: Props) {
   const post = await load((await params).slug);
   return (
     <div className="wrap section">
-      <Link href="/blog">← Blog</Link>
+      <Link href="/blog">← {(await livePage("blog"))?.title}</Link>
       <Story
         title={post.title}
         cover={post.cover && picture.test(post.cover) ? post.cover : null}

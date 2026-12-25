@@ -18,6 +18,7 @@ export const metadata: Metadata = {
   description:
     "Kritish Upadhyaya’s portfolio, experience and writing on development, design and photography in Copenhagen.",
 };
+import { livePages } from "./page-data";
 import { site } from "./database";
 export const dynamic = "force-dynamic";
 export default async function Layout({
@@ -25,21 +26,30 @@ export default async function Layout({
 }: {
   children: React.ReactNode;
 }) {
-  const { socials, profile, contact } = await site();
+  const [{ socials, profile, contact }, pages] = await Promise.all([
+    site(),
+    livePages(),
+  ]);
+  const menu = pages.map(({ slug, title }) => ({ slug, title }));
   return (
     <html lang="en">
       <body>
-        <Circuit />
+        <Circuit pages={menu} />
         <Network />
         <a className="skip" href="#main">
           Skip to content
         </a>
         <PublicOnly>
-          <Header />
+          <Header pages={menu} />
         </PublicOnly>
         <main id="main">{children}</main>
         <PublicOnly>
-          <Footer profile={profile} contact={contact} socials={socials} />
+          <Footer
+            hasContact={pages.some((p) => p.slug === "contact")}
+            profile={profile}
+            contact={contact}
+            socials={socials}
+          />
         </PublicOnly>
       </body>
     </html>
